@@ -163,8 +163,16 @@ def unit_value_usd(pair, price):
 
 
 def market_open(now):
-    """False in the daily rollover pause and the New Year closure."""
+    """False at the weekend, in the daily rollover pause, and during
+    the New Year closure. The trading week opens Sunday 17:00 New York
+    (22:00 UTC) and closes Friday 17:00 New York."""
     if NEW_YEAR_FLATTEN + timedelta(hours=1, minutes=20) <= now < NEW_YEAR_REOPEN:
+        return False
+    if now.weekday() == 5:  # Saturday
+        return False
+    if now.weekday() == 6 and now.hour < 22:  # Sunday before the open
+        return False
+    if now.weekday() == 4 and now.hour >= 22:  # Friday after the close
         return False
     # 16:55-17:15 New York = 21:55-22:15 UTC; keep a small margin.
     minutes = now.hour * 60 + now.minute
